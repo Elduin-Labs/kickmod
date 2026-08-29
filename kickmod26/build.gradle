@@ -1,0 +1,61 @@
+plugins {
+    id 'fabric-loom' version '1.18.0-alpha.14'
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+loom {
+    splitEnvironmentSourceSets()
+
+    mods {
+        "kickmod" {
+            sourceSet sourceSets.main
+            sourceSet sourceSets.client
+        }
+    }
+}
+
+repositories {
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    // 26.x ships deobfuscated: the intermediary artifact is an identity stub (572 bytes) and
+    // there is no yarn or official Mojang mapping file for this version. Loom still requires
+    // *something* on the mappings configuration, so we hand it the stub.
+    mappings "net.fabricmc:intermediary:0.0.0:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    // Fabric API comes in as loose module jars extracted from fabric-api-${project.fabric_version},
+    // NOT as a Maven coordinate: Loom eagerly remaps the sources jar of any Maven mod dependency,
+    // and that fails here — the 26.x mappings stub has no "named" namespace to remap into.
+    //
+    // They also go on `implementation`, not `modImplementation`. 26.x is deobfuscated, so there is
+    // nothing to remap; worse, remapping rewrites each module's .classtweaker header from
+    // `official` to `named`, and the dev runtime namespace is `official` — loader then refuses to
+    // start. Unremapped, the jars are already correct, and loader still picks them up as mods
+    // because it scans the classpath for fabric.mod.json.
+    implementation fileTree(dir: 'libs', include: '*.jar')
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.release = 25
+}
+
+java {
+    // No sources jar: the identity mapping stub has no "named" namespace for Loom to remap to.
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}

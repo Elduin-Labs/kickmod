@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "kickmod",
+  "version": "${version}",
+  "name": "Kick",
+  "description": "Kick with your foot, just like a punch. Low damage, big shove. Default key: X.",
+  "authors": ["Elduin"],
+  "license": "MIT",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["com.kickmod.KickMod"],
+    "client": ["com.kickmod.KickModClient"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.0",
+    "fabric-api": "*",
+    "minecraft": "~1.21.11",
+    "java": ">=21"
+  }
+}
